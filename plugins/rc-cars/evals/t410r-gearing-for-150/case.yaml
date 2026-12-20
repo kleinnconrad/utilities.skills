@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: t410r-gearing-for-150
+expected_outcome: |
+  The theoretical speed without load is calculated with the voltage stated (43T: approx. 127 km/h at 11.1 V and 144 km/h at 12.6 V), the needed pinion follows from it (45T at 12.6 V, 51T at 11.1 V), it is clear that the real speed is lower, and the critical speed of the centre driveshaft is named as a problem with a support bearing as the solution.

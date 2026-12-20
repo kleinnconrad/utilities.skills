@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: t410r-longer-motor-window
+expected_outcome: |
+  A DXF and a STEP file of the stock T410R plate in which only the motor window is approx. 10 mm longer toward the front. The 36 holes and the outline are unchanged, and the user is told what to confirm before ordering.

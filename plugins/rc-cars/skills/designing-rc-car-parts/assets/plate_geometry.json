@@ -1,0 +1,19 @@
+{
+  "part": "Example plate: replace with the name, material and process",
+  "units": "mm",
+  "coordinate_system": "Seen from above: x across the car, y along the car, z = 0 bottom face",
+  "source": "Where the outline and the hole pattern come from: caliper, scaled photo, test print",
+  "thickness": 2.0,
+  "hole_d": 3.2,
+  "csk_d": 6.2,
+  "csk_angle": 90,
+  "outline": {"polygon": [[-50, 0], [50, 0], [50, 180], [30, 220], [-30, 220], [-50, 180]], "radius": [3, 3, 8, 5, 5, 8]},
+  "cutouts": {
+    "motor_window": {"rect": [16, 60, 40, 115], "radius": 3}
+  },
+  "holes": [
+    {"id": "H01", "x": -15, "y": 10},
+    {"id": "H02", "x": 15, "y": 10},
+    {"id": "H03", "x": 0, "y": 205, "d": 4.2, "csk_d": 0}
+  ]
+}

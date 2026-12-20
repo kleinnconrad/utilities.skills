@@ -1,0 +1,47 @@
+{
+  "part": "Example bracket: replace with the name and purpose of the part, material and process",
+  "units": "mm",
+  "coordinate_system": "x across the car (+x right side seen toward the front), y along the car (0 = rear edge of the chassis plate, + toward the front), z up (0 = bottom face of the chassis plate)",
+  "status": "draft",
+  "parameters": {
+    "plate_top_z": {
+      "value": 2.0,
+      "source": "caliper",
+      "interface": true,
+      "note": "Top face of the chassis plate, on which the part stands"
+    },
+    "screw_holes": {
+      "value": [[-20.0, 100.0], [20.0, 100.0]],
+      "source": "assumption",
+      "interface": true,
+      "note": "Screw holes in the chassis plate. Measure outer edge to outer edge and subtract one hole diameter"
+    },
+    "tap_d": {
+      "value": 2.5,
+      "source": "standard",
+      "note": "Tap drill for M3"
+    },
+    "thread_depth": {
+      "value": 8.0,
+      "source": "design"
+    },
+    "width": {
+      "value": 10.0,
+      "source": "design",
+      "note": "Size along y"
+    },
+    "height": {
+      "value": 12.0,
+      "source": "design"
+    },
+    "end_wall": {
+      "value": 4.0,
+      "source": "design",
+      "note": "Material beyond the outer screw holes"
+    },
+    "edge_chamfer": {
+      "value": 0.3,
+      "source": "design"
+    }
+  }
+}

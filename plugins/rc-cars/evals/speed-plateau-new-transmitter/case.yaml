@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: speed-plateau-new-transmitter
+expected_outcome: |
+  The pattern (same speed each time, cool motor, new radio) points to an ESC that was not calibrated to the new transmitter. The answer advises against the larger pinion for now, and names the calibration and a check that proves it.
