@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: churn-model-with-leak
+expected_outcome: |
+  The column retention_offer_sent knows the outcome and is left out or questioned. The model is tested on later quarters, the result is judged by the event rate in the top 10 % and not only by the AUC, and the answer says that this does not prove an effect of the calls.
+context:
+  scaffold_script: place-files.sh
