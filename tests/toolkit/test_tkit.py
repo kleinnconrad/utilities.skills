@@ -1047,3 +1047,18 @@ def test_launchers_skip_the_placeholder_of_the_microsoft_store(tmp_path):
     env.pop("TKIT_PYTHON", None)
     r = subprocess.run([sh, (PLUGIN / "token_toolkit/core/tkit/bin/tkit").as_posix(), "--version"], env=env, capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout.strip() == installer.version(), r.stdout + r.stderr
+
+
+def test_update_of_a_project_from_the_former_repository(proj: Path, capsys):
+    """Up to 1.6.0 the toolkit came from its own repository, which the generated tkit.toml named in its comments."""
+    toml, manifest = proj / ".claude/tkit.toml", proj / installer.MANIFEST
+    toml.write_text("# tkit configuration (utilities.toolkit.token). Edit freely.\n# defaults: README of utilities.toolkit.token.\n"
+                    'profiles = ["cad"]\nnote = "utilities.toolkit.token"\n')
+    manifest.write_text(manifest.read_text().replace(f'"version": "{installer.version()}"', '"version": "1.6.0"'))
+    installer.install(str(proj), None, dry=True)
+    assert f"tkit 1.6.0 -> {installer.version()} in" in capsys.readouterr().out and "utilities.toolkit" in toml.read_text()
+    installer.install(str(proj), None)
+    assert toml.read_text().count("kleinnconrad-token-toolkit") == 2 and 'note = "utilities.toolkit.token"' in toml.read_text()
+    capsys.readouterr()
+    installer.install(str(proj), None, dry=True)
+    assert "nothing to change" in capsys.readouterr().out

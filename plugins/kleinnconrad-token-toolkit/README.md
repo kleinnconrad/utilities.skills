@@ -37,6 +37,7 @@ the web.
 - [Claude Code on the web, Codespaces, Windows](#claude-code-on-the-web-codespaces-windows)
 - [Risks and safeguards](#risks-and-safeguards)
 - [Limits](#limits)
+- [Versions](#versions)
 - [Developing the toolkit](#developing-the-toolkit)
 - [License](#license)
 
@@ -219,7 +220,7 @@ Then:
 Update to a newer version: update the plugin (`claude plugin update kleinnconrad-token-toolkit@kleinnconrad`), then tell Claude "Update the
 token toolkit in this project", or run `python install.py update /path/to/project` (it keeps your `tkit.toml` and every kit file you
 changed; `--force` overwrites them; a status line you removed stays removed, `--statusline` sets it again). Remove it: `python install.py uninstall /path/to/project` (`--purge` also deletes
-`tkit.toml`); that restores `settings.json` and CLAUDE.md to what they were without the kit.
+`tkit.toml`); that restores `settings.json` and CLAUDE.md to what they were without the kit. The line in `.gitignore` stays.
 
 What the installer writes into a project:
 
@@ -660,6 +661,19 @@ for d in */; do if [ -f "$d.claude/tkit/tkit.py" ]; then python3 "$d.claude/tkit
   the one that starts first after it was written loads it.
 - The kit adds about 3k tokens to every request (its CLAUDE.md block, the subagent list, the map): $0.14 in the
   172-request session above. `tkit savings` shows whether a session paid it back.
+
+## Versions
+
+| Version | Date | Changes |
+|:---|:---|:---|
+| 1.6.1 | 2026-12-20 | Plugin in utilities.skills (before: repository utilities.toolkit.token). Windows: the hooks work although `python3` is only the placeholder of the Microsoft Store; an update no longer takes Windows line endings for your changes; `tkit savings` recognizes Windows paths |
+| 1.6.0 | 2026-12-05 | Status line; handover to a fresh conversation when it pays |
+| 1.5.0 | 2026-12-05 | `tkit savings`; refusals are weighed at the cache price of the model |
+| 1.4.0 | 2026-12-05 | Refusals are weighed against their cost; the guard for `cat` and similar commands understands here-documents and redirections |
+| 1.3.0 | 2026-12-05 | Subagent `deep-search` on the main model for searches that need judgment |
+| 1.2.0 | 2026-12-05 | Workspace mode runs only repositories known at its installation; look-ups skip files with secrets; corrections for JSON, CSV and SQLite |
+| 1.1.0 | 2026-12-05 | Profiles `data` and `ml`; workspace mode; only read-only commands are pre-approved; tests are run again when the code changes |
+| 1.0.0 | 2026-12-05 | Core and profile `cad` |
 
 ## Developing the toolkit
 

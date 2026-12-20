@@ -271,10 +271,18 @@ def install(project: str, profiles: list[str] | None, force=False, dry=False, cl
         new = re.sub(r"(?m)^profiles\s*=.*$", line, text) if re.search(r"(?m)^profiles\s*=", text) else f"{line}\n{text}"
         if new != text:
             w.write(cfg, new, f"set {line} in .claude/tkit.toml")
-    w.write(proj / MANIFEST, json.dumps({"version": version(), "profiles": profiles, "statusline": statusline,
-                                         "files": new_manifest}, indent=1) + "\n", f"wrote {MANIFEST}")
-    print(f"{'[dry run] ' if dry else ''}tkit {version()} -> {proj} (profiles: {', '.join(profiles) or 'core only'})")
-    for line in w.log:
+    if cfg.is_file():  # up to 1.6.0 the comments of the generated file named the former repository of the toolkit
+        text = cfg.read_text(encoding="utf-8")
+        new = re.sub(r"(?m)^(#.*)utilities\.toolkit\.token", r"\1kleinnconrad-token-toolkit", text)
+        if new != text:
+            w.write(cfg, new, "updated the name of the toolkit in the comments of .claude/tkit.toml")
+    new_state = {"version": version(), "profiles": profiles, "statusline": statusline, "files": new_manifest}
+    if new_state != manifest:
+        w.write(proj / MANIFEST, json.dumps(new_state, indent=1) + "\n", f"wrote {MANIFEST}")
+    was = manifest.get("version")
+    print(f"{'[dry run, nothing is written] ' if dry else ''}tkit {f'{was} -> ' if was and was != version() else ''}{version()}"
+          f" in {proj} (profiles: {', '.join(profiles) or 'core only'})")
+    for line in w.log or ["nothing to change"]:
         print(f"  {line}")
     for k in kept:
         print(f"  kept {k}; --force overwrites it")
