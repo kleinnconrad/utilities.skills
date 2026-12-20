@@ -1,0 +1,20 @@
+{
+  "name": "kleinnconrad-statistical-modeling",
+  "version": "1.0.1",
+  "description": "Build logistic regression models that hold on new data, with leakage audit, out-of-time validation and uplift chart, and draw samples of the right size from large tables. Procedures, formulas and limits from real projects.",
+  "author": {
+    "name": "Conrad Kleinn"
+  },
+  "repository": "https://github.com/kleinnconrad/utilities.skills",
+  "license": "MIT",
+  "keywords": [
+    "logistic-regression",
+    "glm",
+    "predictive-modeling",
+    "validation",
+    "uplift",
+    "sampling",
+    "cochran"
+  ],
+  "homepage": "https://github.com/kleinnconrad/utilities.skills"
+}

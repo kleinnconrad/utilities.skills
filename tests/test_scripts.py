@@ -50,6 +50,9 @@ def logs():
         v = speed(math.floor(t)) if fix else 0
         old.append({"ts": int(t * 1000), "rpm": round(rpm(speed(t))), "t_m": -127.0 if i == 30 else 41.5, "t_e": 85.0 if i == 0 else 28.0,
                     "lat": 52.5 if fix else 0, "lng": 13.4 if fix else 0, "spd": v})
+    fast = [{**new[0], "ts": i * 100, "rpm": round(rpm(speed(i * 0.1) * 1.03)), "spd": speed(i * 0.1)} for i in range(400)]
+    fast[200]["rpm"] = fast[201]["rpm"] = 45000                                     # one burst raises two records of the firmware
+    (TMP / "fast.jsonl").write_text("\n".join(map(json.dumps, fast)), encoding="utf-8")
     (TMP / "new.jsonl").write_text("\n".join(map(json.dumps, new)) + '\n{"ts":80', encoding="utf-8")
     (TMP / "old.csv").write_text("\n".join(map(json.dumps, old)), encoding="utf-8")
 
@@ -60,6 +63,10 @@ CASES = [
      "--kv 3700 --cells 3 --spur 68 --pinion 43 --internal 2.47 --tyre 64", 0, ["3.91", "25.6 %", "144.0"]),
     ("gearing: 130 km/h at 11.1 V from 45T", DESIGN / "scripts/gearing.py",
      "--kv 3700 --cells 3 --spur 68 --pinion 41-46 --internal 2.47 --tyre 64 --target 130", 0, ["11.1 V: from 45T"]),
+    ("gearing: says when the range starts too high", DESIGN / "scripts/gearing.py",
+     "--kv 3700 --cells 3 --spur 68 --pinion 41-46 --internal 2.47 --tyre 64 --target 130", 0, ["12.6 V: already with 41T"]),
+    ("gearing: 130 km/h at 12.6 V from 39T", DESIGN / "scripts/gearing.py",
+     "--kv 3700 --cells 3 --spur 68 --pinion 35-46 --internal 2.47 --tyre 64 --target 130", 0, ["12.6 V: from 39T"]),
     ("critical speed: one support at mid-span", DESIGN / "scripts/critical_speed.py",
      "--span 168 --diameter 6 --support 84 --stiffness 50,85,inf", 0, ["25321", "32063", "37412", "101285"]),
     ("critical speed: too low fails", DESIGN / "scripts/critical_speed.py",
@@ -84,7 +91,9 @@ CASES = [
      ["FAIL GPS needs", "at most 5 positions"]),
     ("telemetry: log with errors", TELE / "scripts/analyze_log.py",
      f"{TMP / 'new.jsonl'} --internal 2.47 --tyre 64 --out {TMP / 'log'}", 0,
-     ["1 broken lines", "single spike", "jump that no car can drive", "TOP SPEED (GPS, held for a second): 100.0 km/h", "single GPS value 100.0 km/h\n", "held for a second 103.0", "GPS speed 1.03 as expected", "seconds 0 to 100 5.0"]),
+     ["1 broken lines", "short spike", "jump that no car can drive", "TOP SPEED (GPS, held for a second): 100.0 km/h", "single GPS value 100.0 km/h\n", "held for a second 103.0", "GPS speed 1.03 as expected", "seconds 0 to 100 5.0"]),
+    ("telemetry: one burst raises two records", TELE / "scripts/analyze_log.py", f"{TMP / 'fast.jsonl'} --internal 2.47 --tyre 64", 0,
+     ["2  rpm: short spike", "from the rpm 103.0 km/h", "max rpm 21089"]),
     ("telemetry: log of the original firmware", TELE / "scripts/analyze_log.py", f"{TMP / 'old.csv'} --internal 2.47 --tyre 64", 0,
      ["(-127)", "(85)", "no GPS fix", "session 2", "TOP SPEED (GPS, held for a second): 100.0 km/h", "single GPS value 100.0 km/h\n", "only 1.0 values per second"]),
     ("sample size: Cochran", SAMPLE / "scripts/sample_size.py", "proportion --error 0.05", 0, ["385 rows"]),
@@ -92,6 +101,8 @@ CASES = [
      "proportion --error 0.05 --population 1000", 0, ["278 rows"]),
     ("sample size: published example of Riley et al.", SAMPLE / "scripts/sample_size.py",
      "model --event-rate 0.174 --parameters 24 --r2 0.288", 0, ["623 rows", "662 rows", "221 rows"]),
+    ("sample size: expected AUC, rare events", SAMPLE / "scripts/sample_size.py",
+     "model --event-rate 0.05 --parameters 12 --auc 0.70", 0, ["0.0254", "4190 rows"]),
     ("sample size: two groups", SAMPLE / "scripts/sample_size.py", "compare --base 0.10 --other 0.12", 0, ["3841 rows per group"]),
     ("sample size: confidence as a share fails", SAMPLE / "scripts/sample_size.py",
      "proportion --error 0.05 --confidence 0.95", 2, ["percentage between 50 and 100"]),
@@ -133,6 +144,8 @@ def run(case):
     r = subprocess.run([sys.executable, str(script), *args.split()], capture_output=True, text=True, encoding="utf-8")
     out = r.stdout + r.stderr
     missing = [t for t in texts if t not in out]
+    if "FutureWarning" in r.stderr or "DeprecationWarning" in r.stderr:      # a package will drop something the script uses
+        missing.append("a run without warnings about outdated functions")
     ok = r.returncode == code and not missing
     return ok, name, "" if ok else f"exit {r.returncode} (expected {code}), missing {missing}\n{out[-800:]}"
 
@@ -162,8 +175,60 @@ def documents():
     return bad
 
 
+def text_edition():
+    """The folder directory/ is submitted to the Claude plugin directory. From accounts without Verified status it accepts only
+    text, Markdown, JSON, YAML and images, and no text may start a file of the plugin as a program."""
+    bad = []
+    changed = {"README.md", ".claude-plugin/plugin.json"}          # these differ from the full edition on purpose
+    for plugin in sorted(p for p in (ROOT / "directory").iterdir() if p.is_dir()):
+        full = PLUGINS / plugin.name
+        files = {f.relative_to(plugin).as_posix(): f for f in plugin.rglob("*") if f.is_file()}
+
+        def fail(text):
+            bad.append(f"directory/{plugin.name}: {text}")
+        icon = files.get(".claude-plugin/icon.png")
+        data = icon.read_bytes() if icon else b""
+        size = (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) if data[:4] == b"\x89PNG" else (0, 0)
+        if not 512 <= size[0] == size[1] <= 2048 or len(data) > 2_000_000:
+            fail(f"icon.png must be a square PNG of 512 to 2048 px below 2 MB, it has {size}")
+        for where, f in files.items():
+            if where != "LICENSE" and f.suffix not in {".md", ".txt", ".json", ".yaml", ".yml", ".png"}:
+                fail(f"{where}: file type is refused")
+            if f.suffix == ".png":
+                continue
+            text = f.read_text(encoding="utf-8")
+            if text.startswith("#!") or re.search(r"(?<!driver/)\b[\w-]+\.(py|ino|sh|h|js)\b|CLAUDE_SKILL_DIR|\b(uv run|uvx|npx|pip install)\b", text):
+                fail(f"{where}: names a program file or starts one")
+            for link in re.findall(r"(?<!!)\[[^\]]*\]\(([^)#:]+)(?:#[^)]*)?\)", text) if f.suffix == ".md" else []:      # not pictures of a template
+                if not (f.parent / link).exists():
+                    fail(f"{where}: link to {link} leads nowhere")
+            for path in re.findall(r"`((?:assets|references)/[\w./-]+)`", text):
+                if f.name == "SKILL.md" and not (f.parent / path).exists():
+                    fail(f"{where}: {path} does not exist")
+            for head, anchor in re.findall(r"\]\(([^)#:]*)#([^)]+)\)", text) if f.suffix == ".md" else []:
+                target = (f.parent / head if head else f).read_text(encoding="utf-8")
+                slugs = {re.sub(r"[^\w -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.+)$", target, re.M)}
+                if anchor not in slugs:
+                    fail(f"{where}: anchor {head}#{anchor} does not exist")
+        for where in (f.relative_to(full).as_posix() for f in full.rglob("*") if f.is_file()):
+            allowed = not where.startswith("evals/") and (where == "LICENSE" or Path(where).suffix in {".md", ".json", ".yaml", ".png"})
+            if allowed and where not in files:
+                fail(f"{where} of the full edition is missing")
+        a, b = (json.loads((p / ".claude-plugin/plugin.json").read_text(encoding="utf-8")) for p in (plugin, full))
+        if (a["name"], a["version"]) != (b["name"], b["version"]):
+            fail("name or version differ from the full edition")
+        for where, f in files.items():                             # files without any mention of scripts stay identical
+            other = full / where
+            if where in changed or not other.exists() or f.suffix == ".png":
+                continue
+            text = other.read_text(encoding="utf-8")
+            if text != f.read_text(encoding="utf-8") and not re.search(r"\b\w+\.(py|ino|h)\b|`--|sample_size|Cochran", text):
+                fail(f"{where}: differs from the full edition. Change both")
+    return bad
+
+
 def directory_rules():
-    """Rules of https://claude.com/docs/plugins/pre-submission-checklist that a file check can find."""
+    """Good practice for the full plugins, from https://claude.com/docs/plugins/pre-submission-checklist."""
     bad = []
     names = {"yaml": "pyyaml", "sklearn": "scikit-learn", "cv2": "opencv-python"}
     for plugin in sorted(p for p in PLUGINS.iterdir() if p.is_dir()):
@@ -187,6 +252,8 @@ def directory_rules():
             where = f.relative_to(plugin).as_posix()
             if len(f.relative_to(ROOT).as_posix()) > 120:
                 fail(f"{where}: path too long, cloning can fail on Windows (limit 260 with the folder of the user)")
+            if f.suffix == ".png":
+                continue
             if f.stat().st_size >= 256 * 1024:
                 fail(f"{where}: 256 KiB or more")
             try:
@@ -216,7 +283,7 @@ def main():
     (TMP / "good.yaml").write_text(SHEET % 5, encoding="utf-8")
     (TMP / "bad.yaml").write_text(SHEET % 3, encoding="utf-8")
     logs()
-    failed = documents() + directory_rules()
+    failed = documents() + directory_rules() + text_edition()
     for b in failed:
         print("FAIL", b)
     with ThreadPoolExecutor(4) as pool:

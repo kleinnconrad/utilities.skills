@@ -5,6 +5,7 @@ Skills derived from my own projects. A skill is a folder with instructions, refe
 ## Table of contents
 * [Skills](#skills)
 * [How to use the skills](#how-to-use-the-skills)
+* [Claude plugin directory](#claude-plugin-directory)
 * [Update or remove](#update-or-remove)
 * [For contributors](#for-contributors)
 * [License](#license)
@@ -54,6 +55,21 @@ To call a skill directly, type `/` and its name, for example `/kleinnconrad-rc-c
 
 **Please note:** the RC data comes from one measured car. Make a test print before you order a part, and run fast cars only on a closed area.
 
+## Claude plugin directory
+
+**Status: submission to the [Claude plugin directory](https://claude.ai/customize/plugins) in preparation.** Until the plugins are approved there, install them from this repository as described above. On the plugins page of claude.ai this works with **Add > Add marketplace** and `kleinnconrad/utilities.skills`.
+
+Each plugin has two editions with the same skills:
+
+| | Full edition | Text edition |
+|:---|:---|:---|
+| Where | This repository, folder [plugins](plugins) | Claude plugin directory, folder [directory](directory) |
+| Contains | Instructions, reference data, tested Python scripts, ready-made ESP32 firmware | Instructions, reference data, formulas with known results. No program files |
+| Calculations | Claude runs the scripts | Claude writes the code for your case and tests it against the known results first |
+| Choose it if | You want results that are the same every time | You want to install it with a few clicks |
+
+The directory accepts program files only from verified organizations, hence the text edition. Install only one of the two, because they have the same name.
+
 ## Update or remove
 
 ```bash
@@ -72,11 +88,13 @@ plugins/<plugin>/
   README.md, LICENSE                shown in the plugin directory
   skills/<skill>/SKILL.md           instructions, with references/, scripts/ and assets/
   evals/                            test prompts with the expected result
-tests/test_scripts.py               tests of the scripts
+directory/<plugin>/                 text edition for the Claude plugin directory, without scripts and evals
+tests/test_scripts.py               tests of the scripts and of the text edition
 pyproject.toml, uv.lock             locked Python packages for the tests, updated weekly by Dependabot
 ```
 
 * New skill: add a folder below `skills/`. New plugin: add a folder below `plugins/` and an entry in `marketplace.json`.
+* Change both editions. The tests report files that should be the same, links that lead nowhere, and program files in `directory/`.
 * Check with `uv run tests/test_scripts.py` and `claude plugin validate .` The tests use the locked packages and also check rules of the Claude plugin directory.
 * New Python package: add it to `pyproject.toml`, run `uv lock`, and name it in the README of the plugin.
 * Raise `version` in `plugin.json` with every release. Without that, installed plugins are not updated.
