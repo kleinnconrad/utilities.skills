@@ -1,12 +1,11 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Run the scripts of the skills and compare them with known values: the T410R project, textbooks, data with a known answer.
+
+Also checks the rules of the Claude plugin directory that can be checked here.
 
 Usage (from the root directory of the repository): uv run tests/test_scripts.py
 """
 import json
+import math
 import re
 import subprocess
 import sys
@@ -15,10 +14,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RC, STATS = ROOT / "plugins/rc-cars/skills", ROOT / "plugins/statistical-modeling/skills"
-DESIGN, SETUP = RC / "designing-rc-car-parts", RC / "setting-up-rc-speedruns"
+PLUGINS = ROOT / "plugins"
+RC, STATS = PLUGINS / "kleinnconrad-rc-cars/skills", PLUGINS / "kleinnconrad-statistical-modeling/skills"
+DESIGN, SETUP, TELE = RC / "designing-rc-car-parts", RC / "setting-up-rc-speedruns", RC / "building-esp32-rc-telemetry"
 MODEL, SAMPLE = STATS / "building-logistic-regression-models", STATS / "drawing-samples-for-modeling"
-CHURN = ROOT / "plugins/statistical-modeling/evals/churn-model-with-leak/files/churn.csv"     # invented, with a planted leak
+CHURN = STATS.parent / "evals/churn-model-with-leak/files/churn.csv"     # invented, with a planted leak
 TMP = Path(tempfile.mkdtemp())
 
 BAD_PLATE = {"thickness": 2, "hole_d": 3.2, "csk_d": 6.2, "outline": {"rect": [-50, 0, 50, 200]},
@@ -28,6 +28,31 @@ SHEET = """properties:
   g: {spring_preload_mm: {front_left: %s, front_right: 5}, tire_diameter_mm: 64}
   d: {pinion_gear_t: 43, spur_gear_t: 72, internal_gear_ratio: 2.47, lipo_cells: 3, motor_kv: 3700}
 """
+
+
+
+def logs():
+    """Telemetry logs with a known answer: 0 to 100 km/h in 5 s, held for 2 s, rpm 3 % above the GPS speed."""
+    def speed(t):
+        t %= 40
+        return 0 if t < 5 else (t - 5) * 20 if t < 10 else 100 if t < 12 else max(0, 100 - (t - 12) * 25)
+
+    def rpm(v):
+        return v * 1e6 / 60 / (math.pi * 64) * 2.47
+    new, old = [], []
+    for i in range(400):
+        v = speed(i * 0.2)
+        new.append({"ts": i * 200, "rpm": round(rpm(v * 1.03)), "t_m": 40.0, "t_e": 30.0, "lat": 52.5, "lng": 13.4, "spd": v, "sat": 9, "hdop": 1.1})
+    new[77]["rpm"], new[150]["spd"], new[100]["t_m"] = 90000, 240.0, None          # interference, a jump, no answer
+    for i in range(240):                                                           # original firmware: zeros, 1 Hz GPS, 2 sessions
+        t = i % 120 * 0.5
+        fix = i % 120 >= 10
+        v = speed(math.floor(t)) if fix else 0
+        old.append({"ts": int(t * 1000), "rpm": round(rpm(speed(t))), "t_m": -127.0 if i == 30 else 41.5, "t_e": 85.0 if i == 0 else 28.0,
+                    "lat": 52.5 if fix else 0, "lng": 13.4 if fix else 0, "spd": v})
+    (TMP / "new.jsonl").write_text("\n".join(map(json.dumps, new)) + '\n{"ts":80', encoding="utf-8")
+    (TMP / "old.csv").write_text("\n".join(map(json.dumps, old)), encoding="utf-8")
+
 
 # name, script, arguments, exit code, text that must be in the output
 CASES = [
@@ -53,6 +78,15 @@ CASES = [
     ("setup sheet: bench test of March 2026", SETUP / "scripts/setup_sheet.py",
      f"{TMP / 'good.yaml'} --axle-rpm 11200 --volts 12.6", 0, ["99% of the theory"]),
     ("setup sheet: unequal preload fails", SETUP / "scripts/setup_sheet.py", f"{TMP / 'bad.yaml'}", 1, ["left 3, right 5"]),
+    ("telemetry: design of the original project", TELE / "scripts/telemetry_calc.py",
+     "--max-rpm 30000 --interval-ms 500 --rpm-window 1 --gps-hz 1 --sentences all --top-speed 130", 0, ["steps of 120", "36.1 m", "3.9 N"]),
+    ("telemetry: 10 Hz GPS at 9600 baud fails", TELE / "scripts/telemetry_calc.py", "--max-rpm 30000 --gps-hz 10 --module NEO-6M", 1,
+     ["FAIL GPS needs", "at most 5 positions"]),
+    ("telemetry: log with errors", TELE / "scripts/analyze_log.py",
+     f"{TMP / 'new.jsonl'} --internal 2.47 --tyre 64 --out {TMP / 'log'}", 0,
+     ["1 broken lines", "single spike", "jump that no car can drive", "TOP SPEED (GPS, held for a second): 100.0 km/h", "single GPS value 100.0 km/h\n", "held for a second 103.0", "GPS speed 1.03 as expected", "seconds 0 to 100 5.0"]),
+    ("telemetry: log of the original firmware", TELE / "scripts/analyze_log.py", f"{TMP / 'old.csv'} --internal 2.47 --tyre 64", 0,
+     ["(-127)", "(85)", "no GPS fix", "session 2", "TOP SPEED (GPS, held for a second): 100.0 km/h", "single GPS value 100.0 km/h\n", "only 1.0 values per second"]),
     ("sample size: Cochran", SAMPLE / "scripts/sample_size.py", "proportion --error 0.05", 0, ["385 rows"]),
     ("sample size: finite population", SAMPLE / "scripts/sample_size.py",
      "proportion --error 0.05 --population 1000", 0, ["278 rows"]),
@@ -96,7 +130,7 @@ FIT = [
 
 def run(case):
     name, script, args, code, texts = case
-    r = subprocess.run(["uv", "run", "-q", str(script), *args.split()], capture_output=True, text=True, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(script), *args.split()], capture_output=True, text=True, encoding="utf-8")
     out = r.stdout + r.stderr
     missing = [t for t in texts if t not in out]
     ok = r.returncode == code and not missing
@@ -108,7 +142,7 @@ def documents():
     bad = []
     if (DESIGN / "scripts/gearing.py").read_bytes() != (SETUP / "scripts/gearing.py").read_bytes():
         bad.append("gearing.py differs between the two skills: copy the changed one")
-    for skill in (DESIGN, SETUP, MODEL, SAMPLE):
+    for skill in (DESIGN, SETUP, TELE, MODEL, SAMPLE):
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         head = text.split("---")[1]
         for key, limit in (("name", 64), ("description", 1024)):
@@ -128,13 +162,59 @@ def documents():
     return bad
 
 
+def directory_rules():
+    """Rules of https://claude.com/docs/plugins/pre-submission-checklist that a file check can find."""
+    bad = []
+    names = {"yaml": "pyyaml", "sklearn": "scikit-learn", "cv2": "opencv-python"}
+    for plugin in sorted(p for p in PLUGINS.iterdir() if p.is_dir()):
+        def fail(text):
+            bad.append(f"{plugin.name}: {text}")
+        manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        if manifest["name"] != plugin.name or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}[a-z0-9]", manifest["name"]):
+            fail("name in plugin.json differs from the folder or has forbidden characters")
+        for key in ("version", "description", "author", "license"):
+            if key not in manifest:
+                fail(f"plugin.json without {key}")
+        if not (plugin / "LICENSE").exists():
+            fail("no LICENSE")
+        readme = (plugin / "README.md").read_text(encoding="utf-8") if (plugin / "README.md").exists() else ""
+        if len(re.sub(r"```.*?```", "", readme, flags=re.S).split()) < 40:
+            fail("README missing or shorter than 40 words")
+        files = [f for f in plugin.rglob("*") if f.is_file() and "results" not in f.parts]
+        if len(files) > 512:
+            fail(f"{len(files)} files (limit 512)")
+        for f in files:
+            where = f.relative_to(plugin).as_posix()
+            if f.stat().st_size >= 256 * 1024:
+                fail(f"{where}: 256 KiB or more")
+            try:
+                text = f.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                fail(f"{where}: not a text file")
+                continue
+            if re.search(r"\b(uv run|uvx|npx|bunx|pipx run)\b|# /// script", text):
+                fail(f"{where}: starts a package launcher")
+            if "/skills/" in f.as_posix() and re.search(r"\b(pip|npm|brew|arduino-cli (core|lib)) install\b|git clone", text):
+                fail(f"{where}: installs packages, only the README may ask for that")
+            if f.suffix == ".py":
+                used = set(re.findall(r"^ *(?:import|from) (\w+)", text, re.M)) - sys.stdlib_module_names - {"OCP", "pyspark", "cq"}
+                for module in used:
+                    if names.get(module, module) not in readme:
+                        fail(f"{where}: package {module} is not named in the README")
+    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+    if {p["name"] for p in market["plugins"]} != {p.name for p in PLUGINS.iterdir() if p.is_dir()}:
+        bad.append("marketplace.json does not list exactly the plugins in plugins/")
+    return bad
+
+
 def main():
     if " " in str(TMP) or " " in str(ROOT):
         sys.exit("the test needs paths without spaces")
     (TMP / "bad.json").write_text(json.dumps(BAD_PLATE), encoding="utf-8")
     (TMP / "good.yaml").write_text(SHEET % 5, encoding="utf-8")
     (TMP / "bad.yaml").write_text(SHEET % 3, encoding="utf-8")
-    failed = documents()
+    logs()
+    failed = documents() + directory_rules()
     for b in failed:
         print("FAIL", b)
     with ThreadPoolExecutor(4) as pool:

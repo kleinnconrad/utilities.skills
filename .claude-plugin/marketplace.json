@@ -6,14 +6,14 @@
   },
   "plugins": [
     {
-      "name": "rc-cars",
-      "source": "./plugins/rc-cars",
-      "description": "Design parts for RC cars as Python CAD code, and set up RC cars for speedruns",
+      "name": "kleinnconrad-rc-cars",
+      "source": "./plugins/kleinnconrad-rc-cars",
+      "description": "Design parts for RC cars as Python CAD code, set up RC cars for speedruns, and log telemetry with an ESP32",
       "category": "design"
     },
     {
-      "name": "statistical-modeling",
-      "source": "./plugins/statistical-modeling",
+      "name": "kleinnconrad-statistical-modeling",
+      "source": "./plugins/kleinnconrad-statistical-modeling",
       "description": "Build and validate logistic regression models, and draw samples of the right size",
       "category": "data"
     }
