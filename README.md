@@ -57,14 +57,14 @@ To call a skill directly, type `/` and its name, for example `/kleinnconrad-rc-c
 
 ## Claude plugin directory
 
-Both plugins are submitted to the [Claude plugin directory](https://claude.ai/customize/plugins). **The review by Anthropic is pending.** I update the status here as soon as they are approved.
+Both plugins are submitted to the [Claude plugin directory](https://claude.ai/customize/plugins). **The review by Anthropic is not finished for both.** I update the status here.
 
 | Plugin | Submitted | Status |
 |:---|:---|:---|
-| `kleinnconrad-rc-cars` | 2026-12-20 | Review pending |
-| `kleinnconrad-statistical-modeling` | 2026-12-20 | Review pending |
+| `kleinnconrad-rc-cars` | 2026-12-20 | Accepted |
+| `kleinnconrad-statistical-modeling` | 2026-12-20 | Review pending, corrected version 1.0.2 |
 
-**After the approval:** open the [plugins page](https://claude.ai/customize/plugins) on claude.ai, search for `kleinnconrad`, select the plugin and then **Add**. It is then available in the chat, in Cowork and, after `/reload-plugins`, in Claude Code with the same account.
+**Once a plugin is live there:** open the [plugins page](https://claude.ai/customize/plugins) on claude.ai, search for `kleinnconrad`, select the plugin and then **Add**. It is then available in the chat, in Cowork and, after `/reload-plugins`, in Claude Code with the same account.
 
 **Until then:** install from this repository as described above. On the plugins page of claude.ai this works with **Add > Add marketplace** and `kleinnconrad/utilities.skills`.
 
