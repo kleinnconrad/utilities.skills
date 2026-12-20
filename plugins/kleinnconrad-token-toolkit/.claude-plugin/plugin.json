@@ -1,0 +1,20 @@
+{
+  "name": "kleinnconrad-token-toolkit",
+  "version": "1.6.1",
+  "description": "Installs a token-saving toolkit for Claude Code into Python projects: project map at session start, read guards, summarized builds and tests, cheap subagents, cost display. Profiles for CAD, data and machine learning projects.",
+  "author": {
+    "name": "Conrad Kleinn",
+    "url": "https://github.com/kleinnconrad"
+  },
+  "homepage": "https://github.com/kleinnconrad/utilities.skills",
+  "repository": "https://github.com/kleinnconrad/utilities.skills",
+  "license": "MIT",
+  "keywords": [
+    "tokens",
+    "cost",
+    "claude-code",
+    "hooks",
+    "subagents",
+    "python"
+  ]
+}

@@ -1,0 +1,2 @@
+# The launchers are shell scripts: Windows line endings would break them
+* text=auto eol=lf

@@ -17,6 +17,15 @@ dependencies = [
     "scikit-learn>=1.4",
 ]
 
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.pytest.ini_options]
+# Only the token toolkit uses pytest. The scripts of the other plugins: uv run tests/test_scripts.py
+testpaths = ["tests/toolkit"]
+pythonpath = ["plugins/kleinnconrad-token-toolkit"]
+addopts = "-q"
+
 [tool.uv]
 # The scripts are run directly, the repository is not built as a package.
 package = false

@@ -16,6 +16,12 @@
       "source": "./plugins/kleinnconrad-statistical-modeling",
       "description": "Build and validate logistic regression models, and draw samples of the right size",
       "category": "data"
+    },
+    {
+      "name": "kleinnconrad-token-toolkit",
+      "source": "./plugins/kleinnconrad-token-toolkit",
+      "description": "Install a token-saving toolkit for Claude Code into Python projects: project map, read guards, summarized builds and tests, cheap subagents, cost display",
+      "category": "productivity"
     }
   ]
 }

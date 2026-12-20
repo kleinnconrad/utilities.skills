@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGINS = ROOT / "plugins"
 RC, STATS = PLUGINS / "kleinnconrad-rc-cars/skills", PLUGINS / "kleinnconrad-statistical-modeling/skills"
 DESIGN, SETUP, TELE = RC / "designing-rc-car-parts", RC / "setting-up-rc-speedruns", RC / "building-esp32-rc-telemetry"
+TOOLKIT = PLUGINS / "kleinnconrad-token-toolkit/skills/installing-token-toolkit"         # its program: tests/toolkit
 MODEL, SAMPLE = STATS / "building-logistic-regression-models", STATS / "drawing-samples-for-modeling"
 CHURN = STATS.parent / "evals/churn-with-leak/files/churn.csv"     # invented, with a planted leak
 TMP = Path(tempfile.mkdtemp())
@@ -155,7 +156,7 @@ def documents():
     bad = []
     if (DESIGN / "scripts/gearing.py").read_bytes() != (SETUP / "scripts/gearing.py").read_bytes():
         bad.append("gearing.py differs between the two skills: copy the changed one")
-    for skill in (DESIGN, SETUP, TELE, MODEL, SAMPLE):
+    for skill in (DESIGN, SETUP, TELE, MODEL, SAMPLE, TOOLKIT):
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         head = text.split("---")[1]
         for key, limit in (("name", 64), ("description", 1024)):
@@ -263,7 +264,8 @@ def directory_rules():
             except UnicodeDecodeError:
                 fail(f"{where}: not a text file")
                 continue
-            if re.search(r"\b(uv run|uvx|npx|bunx|pipx run)\b|# /// script", text):
+            in_directory = (ROOT / "directory" / plugin.name).exists()          # the toolkit is only in our own marketplace
+            if in_directory and re.search(r"\b(uv run|uvx|npx|bunx|pipx run)\b|# /// script", text):
                 fail(f"{where}: starts a package launcher")
             if "/skills/" in f.as_posix() and re.search(r"\b(pip|npm|brew|arduino-cli (core|lib)) install\b|git clone", text):
                 fail(f"{where}: installs packages, only the README may ask for that")

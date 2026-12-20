@@ -1,0 +1,27 @@
+# Tests of the token toolkit. It is copied into other projects and must run there with any Python from 3.11 on, therefore
+# without the locked packages of this repository.
+name: token toolkit
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "plugins/kleinnconrad-token-toolkit/**"
+      - "tests/toolkit/**"
+      - "pyproject.toml"
+      - ".github/workflows/toolkit.yml"
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --no-project --python ${{ matrix.python }} --with "pytest>=8.3" pytest
