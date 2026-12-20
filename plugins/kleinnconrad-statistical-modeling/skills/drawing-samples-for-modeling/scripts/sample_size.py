@@ -1,17 +1,15 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = []
-# ///
 """Sample size for three different questions. They need different formulas, so choose the question first.
 
     proportion   "How large is the share of X?"                  Cochran, with finite population correction
     model        "How many rows does a logistic regression need?" Riley et al. (2019) and events per parameter
     compare      "Do two groups differ?"                          two proportions with a power
 
+Needs Python 3.12 or newer, no packages.
+
 Usage:
-    uv run sample_size.py proportion --error 0.05 --confidence 95 --population 1000
-    uv run sample_size.py model --event-rate 0.05 --parameters 12 --auc 0.70
-    uv run sample_size.py compare --base 0.10 --other 0.12 --power 80
+    python sample_size.py proportion --error 0.05 --confidence 95 --population 1000
+    python sample_size.py model --event-rate 0.05 --parameters 12 --auc 0.70
+    python sample_size.py compare --base 0.10 --other 0.12 --power 80
 
 Rates, errors and proportions are shares between 0 and 1: --error 0.05 means 5 percentage points. Confidence and power
 are percentages. --design-effect enlarges the size if rows belong together (several rows per customer, clusters).

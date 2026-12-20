@@ -1,7 +1,3 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pandas>=2.2", "numpy>=1.26", "scikit-learn>=1.4", "pyarrow>=15", "matplotlib>=3.8"]
-# ///
 """Validate a logistic regression on data it has not seen, draw the uplift chart, and fit the final model.
 
 Everything that learns from data (imputation, clipping, scaling, categories, coefficients, cutoff) is fitted on the
@@ -10,9 +6,11 @@ training rows of each split only.
 With --time: walk-forward. Each test block is scored by a model trained on rows whose outcome was known before the
 block starts. Without --time: cross-validation, split by --group if there is one.
 
+Needs Python 3.12 or newer with pandas, numpy, scikit-learn, matplotlib, pyarrow (for Parquet files).
+
 Usage:
-    uv run validate_logit.py table.csv --target churned --features tenure,usage,plan --time date --horizon 90 --out results
-    uv run validate_logit.py panel.parquet --target up --features ret_21,vol_21 --time date --horizon 180 \\
+    python validate_logit.py table.csv --target churned --features tenure,usage,plan --time date --horizon 90 --out results
+    python validate_logit.py panel.parquet --target up --features ret_21,vol_21 --time date --horizon 180 \\
         --group ticker --per-date --ranks --C 0.1 --permute 20 --out results
 
     --per-date   the model ranks the rows of one date against each other: AUC per date, then the mean

@@ -2,7 +2,7 @@
 name: building-logistic-regression-models
 description: Builds and validates predictive models with logistic regression (binomial GLM) so that the result still holds on new data. Covers data audit and leakage, preprocessing, choice of variables, out-of-time validation, AUC with intervals, uplift and lift charts by score group, calibration, cutoffs and a final report. Use whenever someone wants to predict a yes/no outcome such as churn, response, default, purchase, failure or a stock rising, mentions logistic regression, GLM, scoring, propensity, stepwise or LASSO selection, ROC or KS, asks whether a model is any good, or wonders why a model works in training but not in reality, even if they do not name the method. For how many rows are needed or how to draw them, use drawing-samples-for-modeling.
 license: MIT
-compatibility: The scripts need uv (https://docs.astral.sh/uv).
+compatibility: The scripts need Python 3.12 or newer with pandas, numpy, scikit-learn, matplotlib and pyarrow.
 ---
 
 # Building logistic regression models
@@ -96,8 +96,8 @@ cutoffs and costs: [references/evaluation.md](references/evaluation.md).
 They are in the folder `scripts` of this skill (`${CLAUDE_SKILL_DIR}/scripts`). Run them, there is no need to read them.
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/audit_data.py" table.csv --target churned --features all --time date --horizon 90 --group customer
-uv run "${CLAUDE_SKILL_DIR}/scripts/validate_logit.py" table.csv --target churned --features tenure,usage,plan \
+python "${CLAUDE_SKILL_DIR}/scripts/audit_data.py" table.csv --target churned --features all --time date --horizon 90 --group customer
+python "${CLAUDE_SKILL_DIR}/scripts/validate_logit.py" table.csv --target churned --features tenure,usage,plan \
     --time date --block Q --horizon 90 --group customer --top-share 0.1 --baseline=-usage --permute 20 --out results
 ```
 
@@ -107,6 +107,8 @@ Add `--score new.csv` to get a ranked list of new cases from the final model.
 |:---|:---|
 | `audit_data.py` | Events per parameter, leakage, constant and duplicate data, overlapping outcomes, collinearity, drift |
 | `validate_logit.py` | Walk-forward or cross-validation with everything fitted inside, AUC with interval, shuffled control, uplift chart, comparison with a simple rule, calibration, cutoff, final coefficients, scores for new cases |
+
+If a package is missing, tell the user which one and point to the README of the plugin. Do not install anything without asking.
 
 They read CSV and Parquet. If the project has its own pipeline (Spark, Databricks, an existing scikit-learn code base),
 work there, and use the scripts on an export as an independent check. Exit code 1 means a failed check or gate.

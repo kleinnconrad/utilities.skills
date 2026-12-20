@@ -2,7 +2,7 @@
 name: drawing-samples-for-modeling
 description: Determines how many rows are needed and draws a reproducible random sample from a table for statistics or modelling. Covers Cochran's formula with finite population correction, sample size for a logistic regression, power for comparing two groups, simple random, stratified and cluster samples, keeping rare events, weights and intercept correction, and exact-size sampling in pandas, Spark, Databricks and SQL. Use whenever someone asks how large a sample must be, wants a subset of a big table, writes LIMIT 10000 or df.sample() to get a sample, has too many rows or too few events for a model, or asks whether a sample is representative, even if they only say "take some rows". For fitting and validating the model itself use building-logistic-regression-models.
 license: MIT
-compatibility: The scripts need uv (https://docs.astral.sh/uv).
+compatibility: The scripts need Python 3.12 or newer. draw_sample.py also needs pandas, numpy and pyarrow.
 ---
 
 # Drawing samples for modeling
@@ -58,8 +58,10 @@ customer, then all events with a few non-events. Draw the test separately: later
 takes, other customers, original event rate.
 
 ```
-uv run "${CLAUDE_SKILL_DIR}/scripts/draw_sample.py" table.csv --n 385 --seed 42 --out sample.csv
+python "${CLAUDE_SKILL_DIR}/scripts/draw_sample.py" table.csv --n 385 --seed 42 --out sample.csv
 ```
+
+If a package is missing, tell the user which one and point to the README of the plugin. Do not install anything without asking.
 
 `${CLAUDE_SKILL_DIR}` is the folder of this skill. The script writes the weights, a record of the method and compares the
 sample with the source. For Spark, Delta tables and SQL read [references/drawing.md](references/drawing.md) and use

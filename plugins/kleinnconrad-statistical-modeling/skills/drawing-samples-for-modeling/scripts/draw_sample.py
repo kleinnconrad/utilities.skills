@@ -1,14 +1,12 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pandas>=2.2", "numpy>=1.26", "pyarrow>=15"]
-# ///
 """Draw a reproducible random sample from a CSV or Parquet file and check it against the source.
 
+Needs Python 3.12 or newer with pandas, numpy, pyarrow (for Parquet files).
+
 Usage:
-    uv run draw_sample.py table.csv --n 385 --out sample.csv                      simple random sample, exact size
-    uv run draw_sample.py table.csv --n 2000 --strata region --out sample.csv     same shares of each region
-    uv run draw_sample.py table.csv --n 500 --group customer_id --out sample.csv  500 customers with all their rows
-    uv run draw_sample.py table.csv --keep-events churned --ratio 4 --out sample.csv
+    python draw_sample.py table.csv --n 385 --out sample.csv                      simple random sample, exact size
+    python draw_sample.py table.csv --n 2000 --strata region --out sample.csv     same shares of each region
+    python draw_sample.py table.csv --n 500 --group customer_id --out sample.csv  500 customers with all their rows
+    python draw_sample.py table.csv --keep-events churned --ratio 4 --out sample.csv
                                   all events and 4 non-events per event, with weights and the correction of the intercept
     ... --one-row-per customer_id --time month    first reduces the table to one random month per customer; combines with the
                                   methods above

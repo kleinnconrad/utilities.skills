@@ -1,15 +1,13 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pandas>=2.2", "numpy>=1.26", "pyarrow>=15"]
-# ///
 """Check a modelling table before a logistic regression is fitted.
 
 Finds the problems that make a model look good and fail later: too few events, features that know the answer, rows
 that are not independent, features that cannot carry the signal, collinearity, a drifting event rate.
 
+Needs Python 3.12 or newer with pandas, numpy, pyarrow (for Parquet files).
+
 Usage:
-    uv run audit_data.py table.csv --target churned --features age,tenure,plan
-    uv run audit_data.py table.parquet --target y --features all --time date --horizon 180 --group customer_id
+    python audit_data.py table.csv --target churned --features age,tenure,plan
+    python audit_data.py table.parquet --target y --features all --time date --horizon 180 --group customer_id
 
     --features all   every column except target, time, label end and group
     --horizon        days from the row date to the day on which the outcome is known
