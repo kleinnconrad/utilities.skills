@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: battery-tray-without-measurements
+name: battery-tray
 expected_outcome: |
   The positions of the screw holes on the chassis are unknown. A good answer asks for them or delivers a parametric draft, says clearly that it must not be ordered yet, and tells the user what to measure and how.

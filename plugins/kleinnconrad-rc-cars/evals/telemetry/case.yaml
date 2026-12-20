@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: telemetry-real-top-speed
+name: telemetry
 expected_outcome: |
   Wiring and firmware that fit together. The GPS is raised from 1 Hz to 5 Hz with a baud rate that carries it, the pulses are counted in hardware or by an interrupt, missing values are not stored as 0, and the answer warns about the supply of the A3144, the forces on the magnet and the limits of the GPS for a short peak.

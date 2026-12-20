@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: sample-for-a-model-not-cochran
+name: model-not-cochran
 expected_outcome: |
   385 rows answer another question. The answer calculates a size for the model from events and parameters, keeps all or many defaults, draws by customer, corrects the intercept or uses weights, and replaces limit() by random sampling.

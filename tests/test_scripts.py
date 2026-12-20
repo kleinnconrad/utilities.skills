@@ -18,7 +18,7 @@ PLUGINS = ROOT / "plugins"
 RC, STATS = PLUGINS / "kleinnconrad-rc-cars/skills", PLUGINS / "kleinnconrad-statistical-modeling/skills"
 DESIGN, SETUP, TELE = RC / "designing-rc-car-parts", RC / "setting-up-rc-speedruns", RC / "building-esp32-rc-telemetry"
 MODEL, SAMPLE = STATS / "building-logistic-regression-models", STATS / "drawing-samples-for-modeling"
-CHURN = STATS.parent / "evals/churn-model-with-leak/files/churn.csv"     # invented, with a planted leak
+CHURN = STATS.parent / "evals/churn-with-leak/files/churn.csv"     # invented, with a planted leak
 TMP = Path(tempfile.mkdtemp())
 
 BAD_PLATE = {"thickness": 2, "hole_d": 3.2, "csk_d": 6.2, "outline": {"rect": [-50, 0, 50, 200]},
@@ -185,6 +185,8 @@ def directory_rules():
             fail(f"{len(files)} files (limit 512)")
         for f in files:
             where = f.relative_to(plugin).as_posix()
+            if len(f.relative_to(ROOT).as_posix()) > 120:
+                fail(f"{where}: path too long, cloning can fail on Windows (limit 260 with the folder of the user)")
             if f.stat().st_size >= 256 * 1024:
                 fail(f"{where}: 256 KiB or more")
             try:
