@@ -1,0 +1,21 @@
+{
+  "name": "kleinnconrad",
+  "description": "Skills derived from the projects of Conrad Kleinn",
+  "owner": {
+    "name": "Conrad Kleinn"
+  },
+  "plugins": [
+    {
+      "name": "rc-cars",
+      "source": "./plugins/rc-cars",
+      "description": "Design parts for RC cars as Python CAD code, and set up RC cars for speedruns",
+      "category": "design"
+    },
+    {
+      "name": "statistical-modeling",
+      "source": "./plugins/statistical-modeling",
+      "description": "Build and validate logistic regression models, and draw samples of the right size",
+      "category": "data"
+    }
+  ]
+}
