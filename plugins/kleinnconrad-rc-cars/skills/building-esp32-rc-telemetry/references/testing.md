@@ -35,7 +35,8 @@ speedrun.
 
 ## 4. First drive
 
-- Slow, on a closed area. Wait for the GPS fix (position is not `null`).
+- Slow, on a closed area. Wait for the GPS fix. Without USB it is not visible: let the car stand in the open for 2 to 5 minutes first, or look at
+  the LED of the GPS module, which blinks on most modules once there is a fix.
 - Check the magnet, the sensor and the fixings afterwards.
 - Keep logging for one or two minutes after the last run: the highest temperature comes late.
 - Then raise the speed in steps.

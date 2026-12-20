@@ -101,7 +101,7 @@ pyproject.toml                      Python 3.12 or newer, cadquery, ezdxf, numpy
 
 Finish with these points, short and with numbers:
 
-- **Status:** one of `draft` (assumed interfaces), `designed` (all interfaces measured, checks passed), `test printed`,
+- **Status:** one of `draft` (an interface rests on a photo or an assumption), `designed` (all interfaces measured, checks passed), `test printed`,
   `verified in the car`. Only the user can confirm the last two.
 - **Result:** files, size, mass, material and process.
 - **Checks:** which ran, the smallest clearance and to which part, and which did not run and why.

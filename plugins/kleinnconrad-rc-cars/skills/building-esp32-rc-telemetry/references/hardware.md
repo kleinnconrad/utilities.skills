@@ -33,7 +33,9 @@
 | microSD | MOSI, MISO, SCK, CS | GPIO 23, 19, 18, 5 | `PIN_SD_CS` |
 | DS18B20, both | Data | GPIO 4, with 4.7 kOhm to 3.3 V | `PIN_ONE_WIRE` |
 | Hall sensor | Output | GPIO 27 | `PIN_HALL` |
-| GPS, microSD, DS18B20 | VCC | 3.3 V | |
+| GPS, DS18B20 | VCC | 3.3 V | |
+| microSD | VCC | VIN (5V) or 3.3 V | With a voltage regulator on the module VIN, without one 3.3 V only: see [microSD](#microsd) |
+| Hall sensor | VCC | VIN (5V) or 3.3 V | A3144 VIN, a switch made for 3.3 V gets 3.3 V: see [below](#hall-sensor-and-magnet) |
 | all | GND | common GND | |
 
 The original build has the Hall sensor on GPIO 2. This works, but the upload fails with "Wrong boot mode detected" while a

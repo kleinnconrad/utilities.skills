@@ -18,7 +18,7 @@
 | Temperatures | Every 800 ms: read the last conversion, start the next | A conversion takes 750 ms and runs in the sensor |
 | Rpm | Once per record: difference of the pulse counter | Counted in hardware |
 | Write a line | Every `LOG_INTERVAL_MS` | File stays open, written to the card once per second |
-| Search for the SD card | Every 2 s, only while there is none | |
+| Search for the SD card | Every 2 s, only while there is none | It blocks for a moment, which costs nothing as long as nothing can be written |
 
 Writing to the card once per second (`fsync`) limits the loss when the power goes off. Nobody shuts down an RC car properly.
 
@@ -35,7 +35,7 @@ One file per start: `/log_0001.jsonl`, `/log_0002.jsonl`, ... One JSON object pe
 | `ts` | ms since the start | never |
 | `rpm` | 1/min of the shaft with the magnet | 0 means standing, or no signal from the sensor |
 | `t_m`, `t_e` | °C motor, ESC | `null` |
-| `lat`, `lng`, `spd` | degrees, km/h | `null`, also if the last value is older than 1.5 s |
+| `lat`, `lng`, `spd` | degrees, km/h | `null`, also if the last value is older than 2.5 GPS periods (0.5 s at 5 Hz) |
 | `sat`, `hdop` | number of satellites, accuracy of the geometry (below 2 is good) | `null` |
 | `utc` | date and time from the GPS | `null` until the first fix |
 

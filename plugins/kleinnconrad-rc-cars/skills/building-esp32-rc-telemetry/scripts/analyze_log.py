@@ -76,8 +76,10 @@ def clean(d, max_rpm):
         drop("rpm", d["rpm"] > max_rpm, f"above {max_rpm:g}")
     for _, g in d.groupby("session"):
         r = g["rpm"]
-        near = pd.concat([r.shift(1), r.shift(-1)], axis=1).max(axis=1)
-        drop("rpm", pd.Series(d.index.isin(g.index[(r > 1.5 * near) & (r - near > 3000)]), index=d.index), "single spike")
+        # the firmware takes the rpm over two records of 100 ms, so one burst of interference raises two of them
+        n = 2 if g["t"].diff().median() <= 0.15 else 1
+        near = pd.concat([pd.concat([r.shift(sign * i) for i in range(1, n + 1)], axis=1).min(axis=1) for sign in (1, -1)], axis=1).max(axis=1)
+        drop("rpm", pd.Series(d.index.isin(g.index[(r > 1.5 * near) & (r - near > 3000)]), index=d.index), "short spike")
         s = g["spd"].dropna()
         run = s.ne(s.shift()).cumsum()        # the same value repeated until the next one counts once
         v = s.groupby(run).first()

@@ -71,7 +71,9 @@ def main():
         print()
         for u in volts:
             p = reached.get(u)
-            print(f"{args.target:g} km/h at {u:.1f} V: " + (f"from {p}T" if p else "not reached with these pinions"))
+            smallest = p == min(args.pinion) and len(args.pinion) > 1
+            print(f"{args.target:g} km/h at {u:.1f} V: " + ("not reached with these pinions" if not p else
+                  f"already with {p}T, the smallest one tested: start lower to find the limit" if smallest else f"from {p}T"))
         if not reached:
             sys.exit(1)
 

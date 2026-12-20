@@ -26,7 +26,7 @@ change only what has to change.
 | Dimension | Value | Source |
 |:---|:---|:---|
 | Stock plate | 99.98 x 325.6 x 2.0 mm (measured thickness 2.03 mm) | Caliper, test print |
-| Motor window | x = 16.59 to 40.06, y = 65.63 to 118.90 mm, corner radius 3 mm | Scaled photo, test print of the hole pattern |
+| Motor window | x = 16.59 to 40.06, y = 65.63 to 118.90 mm, corner radius 3 mm | Scaled photo. The same window, 10 mm longer, was milled and works in the car |
 | Wheelbase | 258 mm | Specification |
 | Outer faces of the hex hubs, front and rear | 173.7 mm | Caliper |
 | Axis of the centre driveshaft and the bevel pinions | x = 0, z = 19.2 mm | Verified part |
@@ -73,8 +73,8 @@ project, they are not from Carten. Positions in mm:
 | Internal ratio | 42T / 17T = 2.47 |
 | Spur gear | 48 dp, 4-hole touring car mount; kit 72T, changed to 68T steel in the project |
 | Spur gear plane | y = 52.1 to 56.1 mm, runs in the slot of the plate |
-| Motor mount plate | 6.0 mm thick, y = 59.48 to 65.48 mm |
-| Motor axis | z = 19.2 mm, x = approx. 23.8 to 37 mm (long hole of the original mount, from a photo) |
+| Motor mount plate | 6.0 mm thick, y = 59.48 to 65.48 mm (photos with a ruler, accuracy 0.3 to 0.5 mm) |
+| Motor axis | z = 19.2 mm, x = approx. 24.8 to 32.5 mm. The long hole for the shaft is longer (23.8 to 37 mm), but the screws limit the range |
 | Centre driveshaft | Aluminium, 6.0 mm, 173.0 mm over the ball ends, 168.0 mm between the pins (y = 78.5 to 246.5 mm) |
 | Critical speed of the shaft | approx. 25,300 rpm without support |
 
@@ -92,7 +92,9 @@ and was 23.9 mm (front) and 19.7 mm (rear) in the model of the project. Kingpin 
 - **Retaining pins of the cup joints:** the O-rings slipped at more than 25,000 rpm and the pins were thrown out.
 - **Plastic spur gear:** destroyed on the first drive after the pinion had slipped. Steel pinion and steel spur gear since.
 - **Front bevel gear:** moved by 2 mm on its shaft, because the screw had come loose.
-- **Longer motor (3660):** the stock motor window is 53.3 mm long and must be 10 mm longer toward the front.
+- **Longer motor (3660):** the stock motor window is 53.3 mm long and must be 10 mm longer toward the front: y = 65.63 to 128.90 mm.
+  A plate with this window was milled and works in the car. A 36 mm motor seems to overlap the rear edge of the window by 0.15 mm;
+  that is within the accuracy of the photos.
 - **3S hardcase battery:** approx. 35 mm high, too high for the stock battery brace. Raise the brace with
   spacers, or put the battery beside a narrower one.
 - **Caster:** 10 degrees built into the C-hub made the front wishbone rub on the rim. 4 degrees in the C-hub and 6 degrees
