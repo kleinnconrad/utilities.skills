@@ -1,6 +1,6 @@
 {
   "name": "kleinnconrad-statistical-modeling",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Build logistic regression models that hold on new data, with leakage audit, out-of-time validation and uplift chart, and draw samples of the right size from large tables.",
   "author": {
     "name": "Conrad Kleinn"

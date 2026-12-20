@@ -24,7 +24,7 @@
 | AUC with shuffled outcomes | | |
 | Calibration slope | | |
 
-![Uplift chart](uplift_chart.png)
+<insert the uplift chart here>
 
 What the chart shows: <one or two sentences>.
 

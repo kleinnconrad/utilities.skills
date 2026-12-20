@@ -199,6 +199,8 @@ def text_edition():
             text = f.read_text(encoding="utf-8")
             if text.startswith("#!") or re.search(r"(?<!driver/)\b[\w-]+\.(py|ino|sh|h|js)\b|CLAUDE_SKILL_DIR|\b(uv run|uvx|npx|pip install)\b", text):
                 fail(f"{where}: names a program file or starts one")
+            if re.search(r"!\[|\.(png|jpe?g|gif|webp|ico|svg|bmp|tiff?|woff2?|ttf|otf)\b|\bicon\b", text, re.I):
+                fail(f"{where}: names a picture or font. The review then refuses the icon of the plugin")
             for link in re.findall(r"(?<!!)\[[^\]]*\]\(([^)#:]+)(?:#[^)]*)?\)", text) if f.suffix == ".md" else []:      # not pictures of a template
                 if not (f.parent / link).exists():
                     fail(f"{where}: link to {link} leads nowhere")
