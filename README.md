@@ -57,16 +57,7 @@ To call a skill directly, type `/` and its name, for example `/kleinnconrad-rc-c
 
 ## Claude plugin directory
 
-Both plugins are submitted to the [Claude plugin directory](https://claude.ai/customize/plugins). **The review by Anthropic is not finished for both.** I update the status here.
-
-| Plugin | Submitted | Status |
-|:---|:---|:---|
-| `kleinnconrad-rc-cars` | 2026-12-20 | Accepted |
-| `kleinnconrad-statistical-modeling` | 2026-12-20 | Review pending, corrected version 1.0.2 |
-
-**Once a plugin is live there:** open the [plugins page](https://claude.ai/customize/plugins) on claude.ai, search for `kleinnconrad`, select the plugin and then **Add**. It is then available in the chat, in Cowork and, after `/reload-plugins`, in Claude Code with the same account.
-
-**Until then:** install from this repository as described above. On the plugins page of claude.ai this works with **Add > Add marketplace** and `kleinnconrad/utilities.skills`.
+Both plugins are also live in the Claude plugin directory, the catalog of plugins that Anthropic checks before they are listed. A plugin packs several skills into one unit, so you get all of them with a few clicks, without this repository and without a terminal. Open [kleinnconrad-rc-cars](https://claude.ai/customize/plugins/id/71100c31-d55a-46a9-bb7c-1cf6bd40be3f%40anthropic-plugin-directory?via=directory) or [kleinnconrad-statistical-modeling](https://claude.ai/customize/plugins/id/6b5ce2f2-50b6-41e7-9982-7ba6ff302286%40anthropic-plugin-directory?via=directory), sign in with your Claude account and select **Add**. The skills are then available in the chat, in Cowork and in Claude Code with the same account (start a new session there, then run `/reload-plugins`).
 
 Each plugin has two editions with the same skills:
 
@@ -78,6 +69,8 @@ Each plugin has two editions with the same skills:
 | Choose it if | You want results that are the same every time | You want to install it with a few clicks |
 
 The directory accepts program files only from verified organizations, hence the text edition. Install only one of the two, because they have the same name.
+
+**For the full edition:** install from this repository as described above. On the plugins page of claude.ai this works with **Add > Add marketplace** and `kleinnconrad/utilities.skills`.
 
 ## Update or remove
 
