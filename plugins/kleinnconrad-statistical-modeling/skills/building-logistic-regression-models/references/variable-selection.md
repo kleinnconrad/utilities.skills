@@ -6,8 +6,8 @@ List the variables that experts or earlier studies name, one or two per idea, an
 regularization. 5 to 15 are enough for most questions. If two variables measure the same thing, take the one that is
 easier to get in production.
 
-Regularization does most of what selection promises. Try `--C` 1, 0.1 and 0.01; if the result on new data hardly changes,
-take the smallest.
+Regularization does most of what selection promises. Fix its strength beforehand (`--C` 1, or 0.1 with many variables).
+If you want to try several, do it inside the training rows of each split, not on the test period.
 
 ## Why stepwise selection disappoints
 

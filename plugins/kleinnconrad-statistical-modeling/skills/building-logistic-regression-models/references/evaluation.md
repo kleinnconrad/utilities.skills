@@ -32,8 +32,8 @@ Produced by `validate_logit.py --out`. How to read it: section on diagnostics in
 Without the control group, the difference between the top group and the average shows how well the model selects, not what
 the action achieves. A simple design: score all, take the top group, leave out a random part of it, and compare.
 
-Calculate first whether the experiment can show anything: `sample_size.py compare` of the skill drawing-samples-for-modeling. If 13 % of
-the top group leave and calls would save every second one, 326 cases per group are needed. With 60 calls per quarter that takes
+Calculate first whether the experiment can show anything: `sample_size.py compare` of the skill drawing-samples-for-modeling. If 20 % of the
+top group leave and calls would save every fourth one, 906 cases per group are needed. With 100 calls per quarter that takes
 years: enlarge the group, leave out half of it, and collect over several quarters, or say that the effect will stay unknown.
 
 ## Calibration

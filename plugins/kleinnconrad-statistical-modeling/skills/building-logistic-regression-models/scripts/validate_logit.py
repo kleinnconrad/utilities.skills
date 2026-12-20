@@ -27,6 +27,7 @@ import argparse
 import json
 import math
 import sys
+from inspect import signature
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,7 @@ from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+PENALTY = "alpha" if "alpha" in signature(LogisticRegression).parameters else "C"       # alpha = 1 / C from scikit-learn 1.10
 GROUPS = 10                # score groups of the uplift chart
 LOW_AUC = 0.65             # below this the AUC alone says little about the use of the model
 
@@ -68,7 +70,7 @@ def make_model(numeric, categorical, C, ranks):
     if categorical:
         parts.append(("cat", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=20, drop="first"), categorical))
     return make_pipeline(ColumnTransformer(parts, verbose_feature_names_out=False),
-                         LogisticRegression(C=C, max_iter=5000, tol=1e-6))
+                         LogisticRegression(**{PENALTY: 1 / C if PENALTY == "alpha" else C}, max_iter=5000, tol=1e-6))
 
 
 # ---------------------------------------------------------------- measures
@@ -109,7 +111,7 @@ def weights(k, reps, rng):
 def calibration(p, y):
     """Intercept and slope of the outcome on the logit of the prediction: 0 and 1 are perfect."""
     q = np.clip(p, 1e-6, 1 - 1e-6)
-    m = LogisticRegression(C=1e9, max_iter=5000).fit(np.log(q / (1 - q))[:, None], y)
+    m = LogisticRegression(**{PENALTY: 1e-9 if PENALTY == "alpha" else 1e9}, max_iter=5000).fit(np.log(q / (1 - q))[:, None], y)
     return float(m.intercept_[0]), float(m.coef_[0][0])
 
 

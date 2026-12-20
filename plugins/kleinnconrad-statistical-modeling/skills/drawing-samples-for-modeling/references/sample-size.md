@@ -32,18 +32,18 @@ Remarks:
 
 Two ways to look at it, take the larger number:
 
-1. **Events per parameter:** at least 10 events of the rarer class per coefficient, better 20. A category with 5 values has 4
+1. **Events per parameter:** at least 10 events of the rarer class per coefficient. Plan with 10, aim for 20. A category with 5 values has 4
    coefficients. Variables that were tried and dropped count.
 2. **Criteria of Riley et al. (2019):** enough rows that the coefficients are inflated by at most 10 %, that the fit in training is
    honest, and that the event rate itself is exact (to 5 points, for rare events to a third of the rate). This needs the expected strength, as an AUC or a Cox-Snell R². Take it from an
-   earlier model or a cautious guess: the weaker the signal, the more rows.
+   earlier model. If there is none, calculate with 0.70 and show 0.65 and 0.75 next to it: the weaker the signal, the more rows.
 
 Examples from `sample_size.py model`:
 
 | Event rate | Parameters | Expected AUC | Training rows | Events |
 |---:|---:|---:|---:|---:|
 | 17.4 % | 24 | R² 0.288 (published example) | 662 | 115 |
-| 5 % | 12 | 0.70 | 4,048 | 202 |
+| 5 % | 12 | 0.70 | 4,190 | 210 |
 
 Add the test: at least 100 events, better 200, in rows that are not used for training.
 

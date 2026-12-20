@@ -40,8 +40,12 @@ customers over training and test and makes the sample look larger than it is.
 One row per customer means one random month per customer, and the row is kept if there is one. Taking a random row of each
 customer looks the same, but prefers customers with few rows, and those who defaulted or left have few.
 
-Check the flag: if it stays 1 in all months after the event, keep only the rows up to the first event. Otherwise the model
-learns to recognize customers whose default is already known.
+Check what the flag means, because the two cases need opposite treatment:
+
+- **It stays 1 in all months after the event:** keep only the rows up to the first event. Otherwise the model learns to recognize
+  customers whose default is already known.
+- **It looks ahead (default within the next 12 months):** it is 1 in the months before the event. Keep all of these rows, and drop only
+  the months after the event itself. Cutting at the first 1 would remove most of the events.
 
 ## Then: draw
 
@@ -49,13 +53,15 @@ learns to recognize customers whose default is already known.
 |:---|:---|
 | Default | Simple random sample, exact size: `--n` |
 | Statements about small subgroups | Stratified: `--strata region`. Each subgroup needs its own sample size |
-| Several rows per entity | Entities: `--group customer_id` |
+| Several rows per entity | For a description or a check: entities with all their rows, `--group customer_id`. For a model: one row per entity, `--one-row-per customer_id` |
 | Events below about 5 % | All events and 3 to 5 non-events each: `--keep-events target --ratio 4` |
 | Data with dates, for a model | Choose the period first. Never sample training and test from the same mixed period |
 
 For a model on a table with one row per customer and month, combine them in this order: training period, one row per
 customer, then all events with a few non-events. Draw the test separately: later months after a gap as long as the outcome
-takes, other customers, original event rate.
+takes, other customers, original event rate. Leave out the newest months, whose outcome is not complete yet. If the table is too
+short for training, gap and test, use an outcome with a shorter horizon, or test on other customers only and say that the test over
+time is missing.
 
 ```
 python "${CLAUDE_SKILL_DIR}/scripts/draw_sample.py" table.csv --n 385 --seed 42 --out sample.csv
@@ -74,7 +80,8 @@ Formulas, worked examples and the effect of clusters: [references/sample-size.md
 A sample with all events and few non-events changes the event rate. The ranking and the coefficients of a logistic
 regression stay right, the intercept does not: the model predicts far too high probabilities. Either add the correction to
 the intercept that the script prints, log(share of the non-events kept), or fit with `sample_weight`, but never both. Test on
-data with the original event rate. The minimum size follows from the number of events, not from the rows of the sample.
+data with the original event rate. The minimum size follows from the number of events, not from the rows of the sample. Take about 1.5 times the
+minimum number of events (twice, if the expected AUC is 0.80), because the non-events that were left out carry some information too.
 
 ## Report
 

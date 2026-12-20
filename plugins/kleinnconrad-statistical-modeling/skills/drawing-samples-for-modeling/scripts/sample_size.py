@@ -16,7 +16,6 @@ are percentages. --design-effect enlarges the size if rows belong together (seve
 """
 import argparse
 import math
-import random
 from statistics import NormalDist
 
 Z = NormalDist()
@@ -46,18 +45,18 @@ def cochran(error, p, confidence, population=None, design=1.0):
 
 
 def r2_from_auc(auc, rate):
-    """Cox-Snell R2 that belongs to an AUC and an event rate, if the linear predictor is normal in both classes."""
+    """Cox-Snell R2 that belongs to an AUC and an event rate, if the linear predictor is normal in both classes.
+
+    Integrated numerically. A simulation with 40,000 rows was several percent off for rare events."""
     d = math.sqrt(2) * Z.inv_cdf(auc)                    # distance of the two classes in standard deviations
-    rng = random.Random(1)
-    n = 40000
     logit = math.log(rate / (1 - rate))
     null = rate * math.log(rate) + (1 - rate) * math.log(1 - rate)
-    total = 0.0
-    for i in range(n):
-        y = i < n * rate
-        z = logit + d * (rng.gauss(d if y else 0.0, 1.0) - d / 2)
-        total += -math.log1p(math.exp(-z)) if y else -math.log1p(math.exp(z))
-    return 1 - math.exp(2 * (null - total / n))
+    step, total = 0.001, 0.0
+    for i in range(round((16 + d) / step)):
+        x = -8 + i * step
+        z = logit + d * (x - d / 2)
+        total += step * (-rate * Z.pdf(x - d) * math.log1p(math.exp(-z)) - (1 - rate) * Z.pdf(x) * math.log1p(math.exp(z)))
+    return 1 - math.exp(2 * (null - total))
 
 
 def rate_margin(rate):

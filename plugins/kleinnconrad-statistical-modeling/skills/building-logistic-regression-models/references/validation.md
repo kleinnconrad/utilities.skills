@@ -55,7 +55,8 @@ skill. This is the cheapest protection against fooling yourself, so run it befor
 ## Ranking within a date
 
 Use `--per-date --ranks` when the question is "which of these cases today" (stocks, shops, machines, sales regions)
-and not "is today a good day". Then:
+and not "is today a good day". A call list per quarter needs only the score groups formed within the quarter. Go further if the
+level of the outcome or of the variables swings strongly between dates. Then:
 
 - each date gives one AUC, and the mean over the dates is the result;
 - a variable with the same value for all cases of a date is useless, and harmful in a search, because it recognizes periods;
@@ -63,7 +64,12 @@ and not "is today a good day". Then:
 
 ## Gate and monitoring
 
-Define before the first run what "good enough" means, for example: the lower end of the 95 % interval of the AUC lies above
-0.5, and the top group is above the average in at least two of three test periods. If the gate fails, do not use the
+Define before the first run which measure decides and what "good enough" means:
+
+- **AUC decides:** the lower end of its 95 % interval lies above 0.5.
+- **Uplift decides** (you act on the top): the lower end of the lift interval of the top share lies above 1, and the top share is
+  above the average in at least two of three test periods.
+
+Report the other one too. If the gate fails, do not use the
 scores. For a model that runs regularly, repeat the validation with each refit and store the predictions with their
 date: once their outcomes are known, they are the only test that nobody has tuned on.
