@@ -1,0 +1,11 @@
+{
+  "name": "kleinnconrad-rc-cars",
+  "version": "1.0.0",
+  "description": "Design parts for RC cars as Python CAD code (CadQuery) with fit, tyre and drive line checks, set up RC cars for speedruns, and build an ESP32 telemetry logger. Includes measured data of the Carten T410R.",
+  "author": {
+    "name": "Conrad Kleinn"
+  },
+  "repository": "https://github.com/kleinnconrad/utilities.skills",
+  "license": "MIT",
+  "keywords": ["rc-car", "cadquery", "cad", "3d-printing", "speedrun", "telemetry", "esp32", "carten-t410r"]
+}
