@@ -1,0 +1,20 @@
+{
+  "name": "kleinnconrad-python-projects",
+  "version": "1.0.0",
+  "description": "Sets up new Python repositories with uv, pinned dependencies, ruff and pytest, a CI workflow with one required status, Dependabot, optional release-please, CLAUDE.md, README and .gitignore, then the token toolkit.",
+  "author": {
+    "name": "Conrad Kleinn",
+    "url": "https://github.com/kleinnconrad"
+  },
+  "homepage": "https://github.com/kleinnconrad/utilities.skills",
+  "repository": "https://github.com/kleinnconrad/utilities.skills",
+  "license": "MIT",
+  "keywords": [
+    "python",
+    "uv",
+    "project-setup",
+    "github-actions",
+    "dependabot",
+    "release-please"
+  ]
+}

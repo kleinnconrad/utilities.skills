@@ -18,6 +18,7 @@ PLUGINS = ROOT / "plugins"
 RC, STATS = PLUGINS / "kleinnconrad-rc-cars/skills", PLUGINS / "kleinnconrad-statistical-modeling/skills"
 DESIGN, SETUP, TELE = RC / "designing-rc-car-parts", RC / "setting-up-rc-speedruns", RC / "building-esp32-rc-telemetry"
 TOOLKIT = PLUGINS / "kleinnconrad-token-toolkit/skills/installing-token-toolkit"         # its program: tests/toolkit
+PYPROJECT = PLUGINS / "kleinnconrad-python-projects/skills/setting-up-python-projects"
 MODEL, SAMPLE = STATS / "building-logistic-regression-models", STATS / "drawing-samples-for-modeling"
 CHURN = STATS.parent / "evals/churn-with-leak/files/churn.csv"     # invented, with a planted leak
 TMP = Path(tempfile.mkdtemp())
@@ -126,6 +127,17 @@ CASES = [
      f"{CHURN} --target churned_90d --features region --time snapshot_date --horizon 90 --group customer_id --block Q "
      "--test-blocks 6 --boot 300", 1, ["NOT PASSED"]),
     ("setup sheet: template", SETUP / "scripts/setup_sheet.py", f"{SETUP / 'assets/setup_sheet.yaml'}", 0, ["not filled in"]),
+    # the script parses each rendered TOML, JSON and Python file and fails on a placeholder that is left
+    ("python project: dry run of a new repository", PYPROJECT / "scripts/scaffold.py",
+     f"{TMP / 'new_repo'} --description Demo --dry-run", 0,
+     ["add   pyproject.toml", "add   .github/workflows/ci.yml", "add   src/main.py", "nothing written", "name new-repo"]),
+    ("python project: release-please and MIT license", PYPROJECT / "scripts/scaffold.py",
+     f"{TMP / 'release_repo'} --description Demo --release --license mit --owner Jane<jane@example.com>", 0,
+     ["add   .github/workflows/release-please.yml", "add   LICENSE", "11 added, 0 kept"]),
+    ("python project: existing files are kept", PYPROJECT / "scripts/scaffold.py", f"{TMP / 'old_repo'} --description Demo", 0,
+     ["keep  README.md", "skip  src/main.py", "7 added, 1 kept, 1 skipped"]),
+    ("python project: MIT license without owner fails", PYPROJECT / "scripts/scaffold.py",
+     f"{TMP / 'new_repo'} --description Demo --license mit", 2, ["needs --owner"]),
 ]
 # need the parts of the first group
 FIT = [
@@ -156,7 +168,7 @@ def documents():
     bad = []
     if (DESIGN / "scripts/gearing.py").read_bytes() != (SETUP / "scripts/gearing.py").read_bytes():
         bad.append("gearing.py differs between the two skills: copy the changed one")
-    for skill in (DESIGN, SETUP, TELE, MODEL, SAMPLE, TOOLKIT):
+    for skill in (DESIGN, SETUP, TELE, MODEL, SAMPLE, TOOLKIT, PYPROJECT):
         text = (skill / "SKILL.md").read_text(encoding="utf-8")
         head = text.split("---")[1]
         for key, limit in (("name", 64), ("description", 1024)):
@@ -286,6 +298,10 @@ def main():
     (TMP / "bad.json").write_text(json.dumps(BAD_PLATE), encoding="utf-8")
     (TMP / "good.yaml").write_text(SHEET % 5, encoding="utf-8")
     (TMP / "bad.yaml").write_text(SHEET % 3, encoding="utf-8")
+    for repo in ("new_repo", "release_repo", "old_repo/src"):
+        (TMP / repo).mkdir(parents=True)
+    (TMP / "old_repo/README.md").write_text("# Old\n", encoding="utf-8")
+    (TMP / "old_repo/src/app.py").write_text("import json\n", encoding="utf-8")
     logs()
     failed = documents() + directory_rules() + text_edition()
     for b in failed:

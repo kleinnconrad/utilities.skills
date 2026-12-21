@@ -22,6 +22,12 @@
       "source": "./plugins/kleinnconrad-token-toolkit",
       "description": "Install a token-saving toolkit for Claude Code into Python projects: project map, read guards, summarized builds and tests, cheap subagents, cost display",
       "category": "productivity"
+    },
+    {
+      "name": "kleinnconrad-python-projects",
+      "source": "./plugins/kleinnconrad-python-projects",
+      "description": "Set up new Python repositories with uv, pinned dependencies, ruff, pytest, CI, Dependabot, optional release-please, CLAUDE.md and README",
+      "category": "development"
     }
   ]
 }

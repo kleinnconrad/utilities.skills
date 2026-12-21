@@ -1,0 +1,30 @@
+[project]
+name = "{{name}}"
+{{version_comment}}
+version = "0.1.0"
+description = "{{description_escaped}}"
+readme = "README.md"
+# Lowest Python version the project supports; CI tests it and the newest one
+requires-python = ">={{python}}"
+# Every dependency with an exact version (uv add "package==1.2.3"); Dependabot proposes the updates
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The modules in src/ import each other as top-level modules (e.g. `from config import ...`)
+pythonpath = ["src"]
+
+[tool.ruff.lint]
+# Pyflakes and the pycodestyle error rules. Listed explicitly because the default
+# rule set changes between ruff releases, which would break CI on version bumps.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.uv]
+# The code is run directly (uv run python src/main.py), the repository is not built as a package.
+package = false

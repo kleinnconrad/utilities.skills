@@ -19,9 +19,10 @@ Skills derived from my own projects. A skill is a folder with instructions, refe
 | `kleinnconrad-rc-cars` | [building-esp32-rc-telemetry](plugins/kleinnconrad-rc-cars/skills/building-esp32-rc-telemetry/SKILL.md) | Data logger with an ESP32: wiring, firmware and tests for temperature, rpm, GPS and microSD, and evaluation of the logs |
 | `kleinnconrad-statistical-modeling` | [building-logistic-regression-models](plugins/kleinnconrad-statistical-modeling/skills/building-logistic-regression-models/SKILL.md) | Logistic regression that holds on new data: leakage audit, test on later periods, AUC with interval, uplift chart, calibration, cutoff, report |
 | `kleinnconrad-statistical-modeling` | [drawing-samples-for-modeling](plugins/kleinnconrad-statistical-modeling/skills/drawing-samples-for-modeling/SKILL.md) | The right sample size for a share (Cochran), a model or a comparison, and reproducible random samples in pandas, Spark and SQL |
+| `kleinnconrad-python-projects` | [setting-up-python-projects](plugins/kleinnconrad-python-projects/skills/setting-up-python-projects/SKILL.md) | Sets up a new Python repository like my others: uv with pinned versions, ruff and pytest, CI with one required status, Dependabot, optional release-please, CLAUDE.md, README and .gitignore, then the token toolkit. Never overwrites existing files |
 | `kleinnconrad-token-toolkit` | [installing-token-toolkit](plugins/kleinnconrad-token-toolkit/skills/installing-token-toolkit/SKILL.md) | Puts a toolkit into a Python project that saves tokens in Claude Code: project map at the start, guards against needless reading, summarized builds and tests, cheap subagents, cost display. All details in its [README](plugins/kleinnconrad-token-toolkit/README.md) |
 
-Sources: [prototyping.rc.speedrun](https://github.com/kleinnconrad/prototyping.rc.speedrun), [prototyping.rc.dualmotor](https://github.com/kleinnconrad/prototyping.rc.dualmotor), [embedded.rc.telemetry](https://github.com/kleinnconrad/embedded.rc.telemetry), [ml.prediction.stocks](https://github.com/kleinnconrad/ml.prediction.stocks), [analytics.demo.glmchecklist](https://github.com/kleinnconrad/analytics.demo.glmchecklist), [analytics.demo.cochran.bernoulli](https://github.com/kleinnconrad/analytics.demo.cochran.bernoulli).
+Sources: [prototyping.rc.speedrun](https://github.com/kleinnconrad/prototyping.rc.speedrun), [prototyping.rc.dualmotor](https://github.com/kleinnconrad/prototyping.rc.dualmotor), [embedded.rc.telemetry](https://github.com/kleinnconrad/embedded.rc.telemetry), [ml.prediction.stocks](https://github.com/kleinnconrad/ml.prediction.stocks), [analytics.demo.glmchecklist](https://github.com/kleinnconrad/analytics.demo.glmchecklist), [analytics.demo.cochran.bernoulli](https://github.com/kleinnconrad/analytics.demo.cochran.bernoulli), and for the Python setup also the dataset, prediction and demo repositories named in its [conventions](plugins/kleinnconrad-python-projects/skills/setting-up-python-projects/references/conventions.md#sources).
 
 ## How to use the skills
 
@@ -32,11 +33,12 @@ Sources: [prototyping.rc.speedrun](https://github.com/kleinnconrad/prototyping.r
 /plugin install kleinnconrad-rc-cars@kleinnconrad
 /plugin install kleinnconrad-statistical-modeling@kleinnconrad
 /plugin install kleinnconrad-token-toolkit@kleinnconrad
+/plugin install kleinnconrad-python-projects@kleinnconrad
 ```
 
 The same works in a shell with `claude plugin marketplace add ...` and `claude plugin install ...`. Then run `/reload-plugins` or start a new session.
 
-**2. Prepare Python.** The instructions work right away. The scripts need Python 3.12 or newer and a few packages. Install them once (the token toolkit needs only Python 3.11 or newer, no packages):
+**2. Prepare Python.** The instructions work right away. The scripts need Python 3.12 or newer and a few packages. Install them once (the token toolkit and the Python projects plugin need only Python 3.11 or newer, no packages; the latter also [uv](https://docs.astral.sh/uv/) and git):
 
 ```bash
 pip install cadquery ezdxf matplotlib numpy pandas pyyaml            # RC cars
@@ -51,10 +53,11 @@ pip install matplotlib numpy pandas pyarrow scikit-learn             # statistic
 * "Predict churn from this table. Is the model any good?"
 * "How many rows do I need for this model, and how do I draw them from a Delta table?"
 * "Install the token toolkit in this project."
+* "Set up this new repository as a Python project for a daily scraper."
 
 To call a skill directly, type `/` and its name, for example `/kleinnconrad-rc-cars:designing-rc-car-parts`.
 
-**Without the marketplace:** copy a skill folder from `plugins/<plugin>/skills/` to `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). This does not work for the token toolkit, whose skill needs the rest of the plugin.
+**Without the marketplace:** copy a skill folder from `plugins/<plugin>/skills/` to `~/.claude/skills/` (all projects) or `.claude/skills/` (one project). This does not work for the token toolkit, whose skill needs the rest of the plugin. The Python projects plugin is meant to be installed from the marketplace only.
 
 **Please note:** the RC data comes from one measured car. Make a test print before you order a part, and run fast cars only on a closed area.
 
@@ -73,7 +76,7 @@ Each of these two plugins has two editions with the same skills:
 
 The directory accepts program files only from verified organizations, hence the text edition. Install only one of the two, because they have the same name.
 
-The token toolkit consists of programs and is available only from this repository.
+The token toolkit and the Python projects plugin consist of programs and are available only from this repository's marketplace.
 
 **For the full edition:** install from this repository as described above. On the plugins page of claude.ai this works with **Add > Add marketplace** and `kleinnconrad/utilities.skills`.
 
@@ -96,6 +99,7 @@ plugins/<plugin>/
   skills/<skill>/SKILL.md           instructions, with references/, scripts/ and assets/
   evals/                            test prompts with the expected result
 plugins/kleinnconrad-token-toolkit/ as above, plus token_toolkit/ with the files that are copied into projects
+plugins/kleinnconrad-python-projects/ as above; its assets/ hold the templates that are written into new projects
 directory/<plugin>/                 text edition for the Claude plugin directory, without scripts and evals
 tests/test_scripts.py               tests of the scripts and of the text edition
 tests/toolkit/                      tests of the token toolkit, run by GitHub Actions on Linux and Windows
@@ -103,6 +107,7 @@ pyproject.toml, uv.lock             locked Python packages for the tests, update
 ```
 
 * New skill: add a folder below `skills/`. New plugin: add a folder below `plugins/` and an entry in `marketplace.json`.
+* The token toolkit and the Python projects plugin have no text edition: do not add them to `directory/`.
 * Change both editions of the RC and the statistics plugin. The tests report files that should be the same, links that lead nowhere, and program files in `directory/`.
 * Check with `uv run tests/test_scripts.py`, `uv run pytest` (token toolkit) and `claude plugin validate .` The tests use the locked packages and also check rules of the Claude plugin directory.
 * New Python package: add it to `pyproject.toml`, run `uv lock`, and name it in the README of the plugin.
