@@ -1,0 +1,79 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run at a time: a later run cannot rewrite the release branch while an earlier run
+# pushes its uv.lock commit to it
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
+        with:
+          release-type: python
+
+      # Release Please bumps the version in pyproject.toml but not in uv.lock, which records the
+      # project's own version; a release merged with a stale lock breaks every `uv run --locked`.
+      # These steps run after the release steps, so a failure here cannot affect a release.
+      # prs_created is 'true' when a release pull request was created or updated, and pr is
+      # that pull request as JSON (headBranchName, number, ...). On other runs, such as the
+      # run after a release pull request is merged, pr is empty. Release Please rewrites
+      # (force-pushes) its branch when it creates or updates the pull request, and the same
+      # run adds the lock commit again.
+      # The runner evaluates the env block of a step before its if condition, also for a step
+      # that it then skips, and fromJSON('') fails the step. No env block therefore parses pr:
+      # this step reads the branch name from the raw text, and the steps below use that string.
+      - name: Read the branch of the release pull request
+        id: release_pr
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          PR_JSON: ${{ steps.release.outputs.pr }}
+        run: |
+          branch=$(jq -r '.headBranchName // empty' <<< "$PR_JSON")
+          if [ -z "$branch" ]; then
+            echo "::error::The output pr of release-please has no headBranchName."
+            exit 1
+          fi
+          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the release pull request
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.release_pr.outputs.branch }}
+
+      - name: Set up uv
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.17"
+          enable-cache: true
+
+      - name: Update uv.lock on the release pull request
+        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        env:
+          BRANCH: ${{ steps.release_pr.outputs.branch }}
+        run: |
+          uv lock
+          if git diff --quiet -- uv.lock; then
+            echo "uv.lock already matches pyproject.toml."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add uv.lock
+          git commit -m "chore: update uv.lock for the release"
+          git push origin "HEAD:${BRANCH}"
